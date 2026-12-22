@@ -46,13 +46,14 @@ source .venv/bin/activate
 
 ### 4. Install dependencies
 ```bash
-pip install nltk gensim numpy scipy --only-binary=:all:
+pip install jupyter nltk gensim numpy scipy pandas scikit-learn
 ```
 
 ### 5. Download NLTK data
 ```python
 import nltk
 nltk.download('punkt')
+nltk.download('punkt_tab')
 nltk.download('wordnet')
 ```
 
@@ -62,7 +63,9 @@ nltk.download('wordnet')
 NATURAL_LANGUAGE_PROCESSING/
 │
 ├── word2vec.ipynb        # Word2Vec implementation using Gensim
-├── .venv/                # Virtual environment (not tracked)
+├── stemming/             # Text preprocessing, POS, NER, BoW and TF-IDF
+├── tokenization_example/ # Tokenization exercise
+├── dataset/              # Example datasets
 └── README.md             # Project documentation
 ```
 
@@ -81,3 +84,5 @@ jupyter notebook
 ## ⭐ Show Your Support
 
 If you found this helpful, please give a ⭐ to the repository!
+
+The notebook validation workflow checks notebook JSON structure on changes without executing cells or generating automatic commits. Individual notebooks may require additional NLTK resources.
