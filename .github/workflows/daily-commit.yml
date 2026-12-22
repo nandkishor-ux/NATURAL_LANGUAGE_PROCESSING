@@ -1,31 +1,28 @@
-name: Daily Auto Commit
-
+name: Notebook validation
 on:
-  schedule:
-    - cron: '30 18 * * *'
+  push:
+    paths: ['**/*.ipynb', '.github/workflows/daily-commit.yml']
+  pull_request:
+    paths: ['**/*.ipynb', '.github/workflows/daily-commit.yml']
   workflow_dispatch:
-
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  auto-commit:
+  validate:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update daily log
+          python-version: '3.12'
+      - name: Validate notebook JSON
         run: |
-          echo "$(date '+%Y-%m-%d %A') — Consistent. Committed. Growing. 🚀" >> daily-log.txt
-
-      - name: Commit and push
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add daily-log.txt
-          git commit -m "daily: $(date '+%Y-%m-%d')" || echo "Nothing to commit"
-          git push
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in sorted(Path('.').rglob('*.ipynb')):
+              data = json.loads(path.read_text(encoding='utf-8'))
+              assert isinstance(data.get('cells'), list), path
+              assert isinstance(data.get('nbformat'), int), path
+              print(f'Validated {path}')
+          PY
